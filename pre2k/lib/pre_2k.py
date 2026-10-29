@@ -194,17 +194,21 @@ class Pre2k:
     def parse_input(self):
         y = self.inputfile.read().split("\n")
         for i in y:
-            if not i.strip():  # Skip empty lines
+            i = i.strip()
+            if not i:  # Skip empty lines
                 continue
-            if not i.endswith("$"):
-                i = i + "$"
-            if len(i) >= 15:
-                # if accountname is 15 chars or more pw is first 14
-                # #we dont need to add the $ because  ms-kile will find the account for us and add a $...this helps us out with the logic
-                credentials = i[:15] + ":" + i.lower()[:14]
+            # Normalize the hostname (drop any trailing $ so we control where it goes)
+            name = i[:-1] if i.endswith("$") else i
+            if len(name) >= 15:
+                # accountname is 15 chars or more; the pre-2k password is the
+                # first 14 chars in lowercase. The account itself is the
+                # (truncated) name with the trailing $, which must be kept.
+                username = name[:15] + "$"
+                password = name.lower()[:14]
             else:
-                credentials = i + ":" + i.lower()[:-1]
-            self.creds.append(credentials)
+                username = name + "$"
+                password = name.lower()
+            self.creds.append(f"{username}:{password}")
 
 
     def printlog(self, line):
